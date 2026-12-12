@@ -1,6 +1,42 @@
-@ProductManagement.API_HostAddress = http://localhost:5297
+@ProductManagement.API_HostAddress = https://localhost:7000
 
-GET {{ProductManagement.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create product
+POST {{ProductManagement.API_HostAddress}}/api/products
+Content-Type: application/json
 
-###
+{
+  "productNumber": "ZEISS-1001",
+  "name": "Optical Lens",
+  "description": "High precision optical lens",
+  "price": 1500.00,
+  "stockAvailable": 100,
+  "category": "Optics"
+}
+
+### Get all products
+GET {{ProductManagement.API_HostAddress}}/api/products
+
+### Get product by id
+GET {{ProductManagement.API_HostAddress}}/api/products/100000
+
+### Update product
+PUT {{ProductManagement.API_HostAddress}}/api/products/100000
+Content-Type: application/json
+
+{
+  "productNumber": "ZEISS-1001",
+  "name": "Optical Lens Pro",
+  "description": "Updated high precision optical lens",
+  "price": 1750.00,
+  "stockAvailable": 100,
+  "category": "Optics"
+}
+
+### Decrement stock
+PUT {{ProductManagement.API_HostAddress}}/api/products/decrement-stock/100000/10
+
+### Add to stock
+PUT {{ProductManagement.API_HostAddress}}/api/products/add-to-stock/100000/20
+
+### Delete product
+DELETE {{ProductManagement.API_HostAddress}}/api/products/100000
