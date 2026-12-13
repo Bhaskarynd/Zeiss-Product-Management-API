@@ -1,11 +1,12 @@
-@ProductManagement.API_HostAddress = https://localhost:7000
+@ProductManagement.API_HostAddress = http://localhost:5297
 
-### Create product
+### Run this request first. The remaining requests use the returned product.
+# @name createProduct
 POST {{ProductManagement.API_HostAddress}}/api/products
 Content-Type: application/json
 
 {
-  "productNumber": "ZEISS-1001",
+  "productNumber": "ZEISS-{{$guid}}",
   "name": "Optical Lens",
   "description": "High precision optical lens",
   "price": 1500.00,
@@ -13,30 +14,32 @@ Content-Type: application/json
   "category": "Optics"
 }
 
-### Get all products
+### List products with available stock
 GET {{ProductManagement.API_HostAddress}}/api/products
 
-### Get product by id
-GET {{ProductManagement.API_HostAddress}}/api/products/100000
+### Get the created product
+GET {{ProductManagement.API_HostAddress}}/api/products/{{createProduct.response.body.$.id}}
 
-### Update product
-PUT {{ProductManagement.API_HostAddress}}/api/products/100000
+### Decrement stock from 100 to 90
+PUT {{ProductManagement.API_HostAddress}}/api/products/decrement-stock/{{createProduct.response.body.$.id}}/10
+
+### Edit the product details. Stock stays at 90.
+PUT {{ProductManagement.API_HostAddress}}/api/products/{{createProduct.response.body.$.id}}
 Content-Type: application/json
 
 {
-  "productNumber": "ZEISS-1001",
+  "productNumber": "{{createProduct.response.body.$.productNumber}}",
   "name": "Optical Lens Pro",
   "description": "Updated high precision optical lens",
   "price": 1750.00,
-  "stockAvailable": 100,
   "category": "Optics"
 }
 
-### Decrement stock
-PUT {{ProductManagement.API_HostAddress}}/api/products/decrement-stock/100000/10
+### Add 20 units
+PUT {{ProductManagement.API_HostAddress}}/api/products/add-to-stock/{{createProduct.response.body.$.id}}/20
 
-### Add to stock
-PUT {{ProductManagement.API_HostAddress}}/api/products/add-to-stock/100000/20
+### Confirm the new name and 110 units in stock
+GET {{ProductManagement.API_HostAddress}}/api/products/{{createProduct.response.body.$.id}}
 
-### Delete product
-DELETE {{ProductManagement.API_HostAddress}}/api/products/100000
+### Delete only the product created above
+DELETE {{ProductManagement.API_HostAddress}}/api/products/{{createProduct.response.body.$.id}}

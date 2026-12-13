@@ -18,9 +18,6 @@ public sealed class ProductUpdateRequest
     [Range(typeof(decimal), "0.01", "9999999999999999.99")]
     public decimal Price { get; init; }
 
-    [Range(0, int.MaxValue)]
-    public int StockAvailable { get; init; }
-
     [Required]
     [StringLength(100, MinimumLength = 2)]
     public string Category { get; init; } = string.Empty;

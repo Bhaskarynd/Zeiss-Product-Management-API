@@ -59,9 +59,14 @@ public sealed class ProductRepository : IProductRepository
 
     public async Task UpdateAsync(Product product, CancellationToken cancellationToken)
     {
-        // Attach the detached entity and use its original rowversion in the UPDATE predicate.
-        _dbContext.Products.Attach(product);
-        _dbContext.Entry(product).State = EntityState.Modified;
+        // Only these fields belong to a details edit. Stock changes use separate atomic updates.
+        var entry = _dbContext.Products.Attach(product);
+        entry.Property(p => p.ProductNumber).IsModified = true;
+        entry.Property(p => p.Name).IsModified = true;
+        entry.Property(p => p.Description).IsModified = true;
+        entry.Property(p => p.Price).IsModified = true;
+        entry.Property(p => p.Category).IsModified = true;
+        entry.Property(p => p.UpdatedAtUtc).IsModified = true;
 
         try
         {
