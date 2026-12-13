@@ -19,6 +19,7 @@ public sealed class ProductsController : ControllerBase
     [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<ProductResponse>> Create(
         [FromBody] ProductCreateRequest request,
         CancellationToken cancellationToken)

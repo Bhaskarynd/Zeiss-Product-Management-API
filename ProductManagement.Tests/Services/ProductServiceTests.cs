@@ -97,6 +97,41 @@ public class ProductServiceTests
     }
 
     [Fact]
+    public async Task UpdateAsync_ShouldPreserveStockAndExcludeCurrentProductFromDuplicateCheck()
+    {
+        var product = new Product { Id = 100000, ProductNumber = "ZX-01", StockAvailable = 7 };
+        _repository.Setup(r => r.GetByIdAsync(product.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(product);
+        var request = new ProductUpdateRequest
+        {
+            ProductNumber = product.ProductNumber,
+            Name = "Updated lens",
+            Price = 25.50m,
+            Category = "Optics"
+        };
+
+        var updated = await _service.UpdateAsync(product.Id, request, CancellationToken.None);
+
+        Assert.Equal(7, updated.StockAvailable);
+        Assert.Equal(request.Name, updated.Name);
+        _repository.Verify(r => r.ProductNumberExistsAsync(
+            "ZX-01", 100000, It.IsAny<CancellationToken>()), Times.Once);
+        _repository.Verify(r => r.UpdateAsync(
+            It.Is<Product>(p => p.Id == 100000 && p.StockAvailable == 7),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ShouldReportMissingProductWhenNoRowIsRemoved()
+    {
+        _repository.Setup(r => r.DeleteAsync(100000, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        await Assert.ThrowsAsync<NotFoundException>(
+            () => _service.DeleteAsync(100000, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task DecrementStockAsync_ShouldThrowConflictWhenStockIsInsufficient()
     {
         _repository

@@ -87,7 +87,6 @@ public sealed class ProductService : IProductService
         product.Name = request.Name.Trim();
         product.Description = request.Description?.Trim();
         product.Price = request.Price;
-        product.StockAvailable = request.StockAvailable;
         product.Category = request.Category.Trim();
         product.UpdatedAtUtc = DateTime.UtcNow;
 

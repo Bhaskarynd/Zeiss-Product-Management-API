@@ -29,5 +29,5 @@ app.MapControllers();
 
 app.Run();
 
-// Makes Program accessible to WebApplicationFactory in future integration tests.
+// Expose the API entry point to WebApplicationFactory.
 public partial class Program { }

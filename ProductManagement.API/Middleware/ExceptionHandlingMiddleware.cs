@@ -38,11 +38,11 @@ public sealed class ExceptionHandlingMiddleware
             NotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             ValidationException => (StatusCodes.Status400BadRequest, "Validation failed"),
+            ProductIdExhaustedException => (StatusCodes.Status503ServiceUnavailable, "Product ID limit reached"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
         };
 
         context.Response.StatusCode = statusCode;
-        context.Response.ContentType = "application/problem+json";
 
         var problem = new ProblemDetails
         {
@@ -54,6 +54,6 @@ public sealed class ExceptionHandlingMiddleware
             Instance = context.Request.Path
         };
 
-        await context.Response.WriteAsJsonAsync(problem);
+        await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
     }
 }
